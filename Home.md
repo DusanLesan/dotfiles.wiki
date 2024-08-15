@@ -5,6 +5,14 @@ This repository contains various shell scripts, each designed for specific tasks
 1. [utils](#utils)
 1. [timer](#timer)
 1. [maimpick](#maimpick)
+1. [record](#record)
+1. [vpn-connect](#vpn-connect)
+1. [wifi-connect](#wifi-connect)
+1. [wifi-hotspot](#wifi-hotspot)
+1. [myip](#myip)
+1. [nmtui-connect](#nmtui-connect)
+1. [pinentry-dmenu](#pinentry-dmenu)
+1. [totp](#totp)
 
 ***
 
@@ -155,7 +163,7 @@ The script accepts the following input formats:
 
 ## [maimpick](#table-of-contents)
 ### Overview
-This script simplifies the process of taking screenshots by providing an interactive interface for selecting the capture type and destination. It supports multiple monitors, window selection, and delayed captures with a timer. The screenshots can be saved to a default directory, copied to the clipboard, or both. The script uses `import` command from ImageMagick and `selx` command from https://codeberg.org/NRK/selx
+This script simplifies the process of taking screenshots by providing an interactive interface for selecting the capture type and destination. It supports multiple monitors, window selection, and delayed captures with a timer. The screenshots can be saved to a default directory, copied to the clipboard, or both. The script uses `import` command from ImageMagick for capturing the screenshot and [selx](https://codeberg.org/NRK/selx) command for selecting a screen region
 
 ### Usage
 ```sh
@@ -163,3 +171,91 @@ maimpick [arguments]
 ```
 ### Accepted arguments
 * `-a`: Automatically capture the active window and save the screenshot to a file
+
+## [record](#table-of-contents)
+### Overview
+This script provides an interface for recording screen content. It allows user to select between recording a specific region, an entire window, or any active monitor connected to the system. The script leverages `ffmpeg` for capturing and encoding the video and [selx](https://codeberg.org/NRK/selx) command for selecting a screen region
+
+## [vpn-connect](#table-of-contents)
+### Overview
+This script simplifies the process of connecting to a VPN using OpenVPN configuration files stored in a specific directory (~/.local/share/ovpn). It uses user credentials stored with secret-tool and handles the VPN connection securely by managing temporary files and cleaning up after use.
+
+### Usage
+```sh
+vpn-connect [-q]
+```
+
+### Accepted arguments
+* `$1`: If anything is provided as an argument, the script will terminate the active VPN connection
+
+### Set-up
+It is required to have credentials stored like:
+```
+secret-tool store --label "VPN <VPN config name>" user "<OpenVPN config file name without extension>"
+secret-tool store --label "VPN <VPN config name>" pass "<OpenVPN config file name without extension>"
+```
+
+## [wifi-connect](#table-of-contents)
+### Overview
+This script provides a simple interface for scanning available Wi-Fi networks and connecting to them using the `iwctl` command-line tool. It offers an interactive prompt to select a network, enter a password if required, and establish a connection. It also supports disconnecting from the current Wi-Fi network.
+
+### Usage
+```sh
+wifi-connect [-q]
+```
+
+### Accepted arguments
+* `-q`: If the -q argument is provided, the script will disconnect the current Wi-Fi connection
+
+## [wifi-hotspot](#table-of-contents)
+### Overview
+This script is used to manage a Wi-Fi hotspot using the `hostapd` service.
+
+### Usage
+```sh
+wifi-hotspot [-q]
+```
+
+### Accepted arguments
+* `-q`: Stops the Wi-Fi hotspot by terminating the hostapd process.
+
+## [myip](#table-of-contents)
+### Overview
+This script will fetch and display IP-based location information (country, city, IP address). If provided with additional input arguments it will also show the active VPN name and Wi-Fi SSID. The script does not have a mode to show all active networks but instead relies on [nmtui-connect](#table-of-contents) to provide it appropriate args
+
+### Usage
+```sh
+myip [options]
+```
+### Accepted arguments
+* `-c`: Enables colored output for terminal mode.
+* `-h`: Displays hardcoded information about an active hotspot.
+* `-v`: Displays information about active VPN connections.
+* `-w`: Displays information about the currently connected Wi-Fi network.
+
+## [nmtui-connect](#table-of-contents)
+### Overview
+This script provides an interactive menu for managing various network interfaces such as VPN, Wi-Fi, and Wi-Fi hotspots with help of [vpn-connect](#vpn-connect), [wifi-connect](#wifi-connect) and [wifi-hotspot](#wifi-hotspot) scripts for the functional part and [myip](#myip) for the preview shown in `fzf`. Is is created as an alternative for the tool of the same name from the NetworkManager suite (so rename if you have nm) 
+
+## [pinentry-dmenu](#table-of-contents)
+### Overview
+This script is designed work as a GPG program that will interact with a protocol that requests a passphrase, handles command-based communication, and sets custom prompts. It operates in a loop, responding to specific commands for a predetermined number of iterations. Created to make a consistent interface with my other scripts and because of that it uses `dmenu` with `password` patch applied to hide keyboard input.
+
+### Set-up
+It is required to have `pinentry-program` set in the `~/.local/share/gnupg/gpg-agent.conf` like:
+```
+pinentry-program /home/dusan/.local/bin/pinentry-dmenu
+```
+
+## [totp](#table-of-contents)
+### Overview
+Being a alternative to mobile apps like Google Authenticator or Aegis, this script interacts with encrypted TOTP keys stored in a specific directory, decrypts a selected key using GPG, generates a TOTP based on that key, and copies the TOTP to the clipboard. The TOTP is also echoed to the terminal.
+
+### Set-up
+$XDG_DATA_HOME/secrets/priv: This file should contain the necessary GPG settings, such as gpgKey and email, used for decryption.
+```
+gpgKey="123abc"
+email="user@domaind.tld"
+```
+$XDG_DATA_HOME/totp/: This directory stores the GPG-encrypted TOTP keys. Aegis stores this key as a "secret"
+
