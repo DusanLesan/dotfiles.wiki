@@ -1,5 +1,5 @@
 # Script Explanations
-This repository contains various shell scripts, each designed for specific tasks. Below you'll find explanations and usage instructions for each script included.
+This repository contains various shell scripts, each designed for specific tasks. Below you'll find explanations and usage instructions for some of included scripts.
 
 ## Table of Contents
 1. [utils](#utils)
@@ -13,6 +13,12 @@ This repository contains various shell scripts, each designed for specific tasks
 1. [nmtui-connect](#nmtui-connect)
 1. [pinentry-dmenu](#pinentry-dmenu)
 1. [totp](#totp)
+1. [encrypt-file](#encrypt-file)
+1. [media-control](#media-control)
+1. [autostart](#autostart)
+1. [clear-cache](#clear-cache)
+1. [display-select](#display-select)
+1. [display-toggle](#display-toggle)
 
 ***
 
@@ -237,6 +243,10 @@ myip [options]
 ### Overview
 This script provides an interactive menu for managing various network interfaces such as VPN, Wi-Fi, and Wi-Fi hotspots with help of [vpn-connect](#vpn-connect), [wifi-connect](#wifi-connect) and [wifi-hotspot](#wifi-hotspot) scripts for the functional part and [myip](#myip) for the preview shown in `fzf`. Is is created as an alternative for the tool of the same name from the NetworkManager suite (so rename if you have nm) 
 
+## [dmenupolkit](#dmenupolkit)
+### Overview
+This script acts as a custom Polkit agent that handles password prompts by requesting user input via dmenu. It is used as an alternative to `polkit-gnome` or similar agents used to elevate privileges. It depends on `cmd-polkit`.
+
 ## [pinentry-dmenu](#table-of-contents)
 ### Overview
 This script is designed work as a GPG program that will interact with a protocol that requests a passphrase, handles command-based communication, and sets custom prompts. It operates in a loop, responding to specific commands for a predetermined number of iterations. Created to make a consistent interface with my other scripts and because of that it uses `dmenu` with `password` patch applied to hide keyboard input.
@@ -257,5 +267,54 @@ $XDG_DATA_HOME/secrets/priv: This file should contain the necessary GPG settings
 gpgKey="123abc"
 email="user@domaind.tld"
 ```
-$XDG_DATA_HOME/totp/: This directory stores the GPG-encrypted TOTP keys. Aegis stores this key as a "secret"
+$XDG_DATA_HOME/totp/: This directory stores the GPG-encrypted TOTP keys. Aegis stores this key as a "secret". The [encrypt-file](#encrypt-file) script can be used to encrypt the key
 
+## [encrypt-file](#table-of-contents)
+### Overview
+This script encrypts a specified file using GPG and deletes the original plaintext file if the encryption is successful.
+
+### Usage
+```sh
+encrypt-file [file path]
+```
+
+## [media-control](#table-of-contents)
+### Overview
+This script sends media control commands (e.g., Play, Pause, Next, Previous) to running MPRIS-compatible media players via D-Bus. If no media player is available or the command is not supported, it falls back to controlling MPD (Music Player Daemon). Useful if you want to control a YouTube via keyboard or Bluetooth headphones.
+
+### Usage
+```sh
+media-control [command]
+```
+
+### Accepted arguments
+* `$1`: Command to be passed on to the media player e.g. Play, Pause, Next, Previous
+
+## [autostart](#table-of-contents)
+### Overview
+The script runs on startup, but during work hours, it opens several apps and browser tabs, activates a hotspot, and configures three monitors instead of the default two.
+
+## [clear-cache](#table-of-contents)
+### Overview
+This script prunes VSCode workspaces, clears cache directories, deduplicates history files, and cleans up journal logs and package cache.
+
+## [display-select](#table-of-contents)
+### Overview
+This script manages multiple monitors using xrandr, allowing you to arrange displays interactively based on your selection.
+
+## [display-toggle](#table-of-contents)
+### Overview
+This script toggles the state of connected displays (on/off) based on the input argument. I am using if from `dwm` to toggle monitors using keyboard shortcuts
+
+### Usage
+```sh
+display-toggle [display index]
+```
+
+### Example:
+```sh
+display-toggle 0
+```
+
+### Accepted arguments
+* `$1`: The index of the display to toggle, starting from 0.
