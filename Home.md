@@ -4,6 +4,7 @@ This repository contains various shell scripts, each designed for specific tasks
 ## Table of Contents
 1. [utils](#utils)
 1. [timer](#timer)
+1. [time-diff](#time-diff)
 1. [maimpick](#maimpick)
 1. [record](#record)
 1. [vpn-connect](#vpn-connect)
@@ -166,6 +167,38 @@ The script accepts the following input formats:
 
     Example: `1700000000`
     Sets the timer to end at a specific Unix timestamp. If the timestamp is in the past, the timer will immediately finish.
+
+## [time-diff](#table-of-contents)
+### Overview
+This script calculates the elapsed time between two points in time and prints it in a human-readable form broken down into years, months, days, hours, minutes and seconds. Instead of simply dividing the number of seconds, it does calendar-aware arithmetic, so month lengths are respected (e.g. the difference between `2021-01-31` and `2021-03-01` is `1mo 1d`, not an approximation). Only non-zero units are printed and if both times are identical the output is `0s`.
+
+### Usage
+```sh
+time-diff [from] [to]
+```
+
+### Accepted arguments
+* `$1`: The first point in time. Required.
+* `$2`: The second point in time. Optional, defaults to the current time (`now`).
+
+Both arguments accept anything that GNU `date -d` understands: ISO dates (`2024-01-01`), dates with time (`2024-01-01 13:30:00`), Unix timestamps (`@1700000000`) or relative expressions (`yesterday`, `3 hours ago`, `next friday`).
+
+### Behavior
+The order of the arguments does not matter. If the first time is later than the second, they are swapped, so the result is always a positive duration.
+
+If either argument cannot be parsed by `date`, the script prints `Invalid date/time format` and exits with status `1`.
+
+### Example
+```sh
+time-diff "2020-01-01" "2021-03-05 04:05:06"
+# 1y 2mo 4d 4h 5m 6s
+
+time-diff "2024-06-15 08:00"
+# time elapsed since that moment until now
+
+time-diff "@1700000000" "@1700003600"
+# 1h
+```
 
 ## [maimpick](#table-of-contents)
 ### Overview
