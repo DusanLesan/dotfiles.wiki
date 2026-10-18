@@ -181,23 +181,53 @@ time-diff [from] [to]
 * `$1`: The first point in time. Required.
 * `$2`: The second point in time. Optional, defaults to the current time (`now`).
 
-Both arguments accept anything that GNU `date -d` understands: ISO dates (`2024-01-01`), dates with time (`2024-01-01 13:30:00`), Unix timestamps (`@1700000000`) or relative expressions (`yesterday`, `3 hours ago`, `next friday`).
+Both arguments accept anything that GNU `date -d` understands, which makes it possible to express most targets without typing a date at all:
+* Absolute dates and times: `2024-01-01`, `2024-01-01 13:30:00`, `dec 25`
+* Clock times, both 24-hour and 12-hour: `20:00`, `8pm`, `7:30pm`, `"7:30 pm"`
+* Unix timestamps: `@1700000000`
+* Weekday names, meaning the next occurrence of that day: `wednesday`, `next wednesday`, `last friday`
+* Relative offsets: `tomorrow`, `yesterday`, `+1 day`, `3 hours ago`, `next month`, `next year`
+* Any combination of the above: `tomorrow 7:30pm`, `wednesday 19:30`, `7:30pm +1 day`
 
 ### Behavior
-The order of the arguments does not matter. If the first time is later than the second, they are swapped, so the result is always a positive duration.
+The order of the arguments does not matter. If the first time is later than the second, they are swapped, so the result is always a positive duration. Because of this, a bare clock time like `20:00` means 8pm *today*; run after 8pm it will report the time elapsed since then rather than the time until tomorrow's 8pm. Add `tomorrow` or `+1 day` for that.
+
+A weekday name without a time refers to midnight at the start of that day and today counts as a match if it is that weekday.
+
+When using `+N` offsets keep the sign attached to the number (`+1 day`); `+ 1 day` with a space is parsed differently by `date`.
 
 If either argument cannot be parsed by `date`, the script prints `Invalid date/time format` and exits with status `1`.
 
-### Example
+### Examples
 ```sh
+# between two fixed points in time
 time-diff "2020-01-01" "2021-03-05 04:05:06"
 # 1y 2mo 4d 4h 5m 6s
 
-time-diff "2024-06-15 08:00"
-# time elapsed since that moment until now
-
 time-diff "@1700000000" "@1700003600"
 # 1h
+
+# from now until a clock time today
+time-diff 20:00
+time-diff 8pm
+time-diff 7:30pm
+
+# from now until a clock time tomorrow
+time-diff "tomorrow 7:30pm"
+time-diff "7:30pm +1 day"
+
+# from now until a weekday, no need to count days
+time-diff "wednesday 7:30pm"
+time-diff "next wednesday"
+
+# from now until a calendar date or a coarse relative point
+time-diff "dec 25"
+time-diff "next month"
+
+# how long ago something was
+time-diff 9am              # time since the workday started
+time-diff "last monday 9am"
+time-diff "jan 1"          # how far into the year we are
 ```
 
 ## [maimpick](#table-of-contents)
